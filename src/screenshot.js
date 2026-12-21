@@ -108,12 +108,13 @@ export async function getPage(archiveUrl) {
  */
 export async function captureScreenshotFromPage(page, date) {
     ensureScreenshotsDir();
-    const screenshotPath = path.join(config.output.screenshotsDir, `${date}.png`);
+    const screenshotPath = path.join(config.output.screenshotsDir, `${date}.jpg`);
 
     try {
         await page.screenshot({
             path: screenshotPath,
-            type: 'png',
+            type: 'jpeg',
+            quality: 85,
             clip: {
                 x: 0,
                 y: 0,
