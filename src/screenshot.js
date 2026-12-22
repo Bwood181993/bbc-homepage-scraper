@@ -64,13 +64,37 @@ export async function navigateWithFallback(page, url) {
     }
 }
 
-async function waitForOfflineNotice(page, timeout) {
+const INTERNATIONAL_HOMEPAGE = /\/web\/\d+[a-z_]*\/https?:\/\/(www\.)?bbc\.com\/?([?#]|$)/;
+
+async function blockInternationalRedirect(page) {
+    await page.setRequestInterception(true);
+    page.on('request', (request) => {
+        const isClientRedirect =
+            request.isNavigationRequest() &&
+            request.frame() === page.mainFrame() &&
+            request.redirectChain().length === 0;
+
+        if (isClientRedirect && INTERNATIONAL_HOMEPAGE.test(request.url())) {
+            console.log('  Blocked redirect to bbc.com');
+            // Other error codes replace the current page with a Chrome error page
+            request.abort('aborted').catch(() => {});
+            return;
+        }
+        request.continue().catch(() => {});
+    });
+}
+
+async function waitForHeadlinesOrOffline(page, selectors, timeout) {
     try {
-        await page.waitForFunction(
-            () => document.body?.innerText.includes('Temporarily Offline'),
-            { timeout, polling: 250 },
+        const state = await page.waitForFunction(
+            (sels) => {
+                if (document.body?.innerText.includes('Temporarily Offline')) return 'offline';
+                return sels.some((sel) => document.querySelector(sel)) && 'ready';
+            },
+            { timeout, polling: 100 },
+            selectors,
         );
-        return true;
+        return (await state.jsonValue()) === 'offline';
     } catch {
         return false;
     }
@@ -79,18 +103,20 @@ async function waitForOfflineNotice(page, timeout) {
 /**
  * Get a page instance for link extraction
  * @param {string} archiveUrl
+ * @param {number} year - The year of the snapshot (for selector selection)
  * @returns {Promise<{ page: Page | null, error: string | null, partial: boolean }>}
  */
-export async function getPage(archiveUrl) {
+export async function getPage(archiveUrl, year) {
     try {
         await initBrowser();
         const page = await browser.newPage();
 
         await page.setViewport(config.puppeteer.viewport);
+        await blockInternationalRedirect(page);
 
         const navResult = await navigateWithFallback(page, archiveUrl);
 
-        const offline = await waitForOfflineNotice(page, 5000);
+        const offline = await waitForHeadlinesOrOffline(page, config.yearConfigs[year], 5000);
 
         return {
             page,
@@ -114,6 +140,7 @@ export async function captureScreenshotFromPage(page, date) {
     const screenshotPath = path.join(config.output.screenshotsDir, `${date}.jpg`);
 
     try {
+        await page.waitForNetworkIdle({ idleTime: 500, timeout: 5000 }).catch(() => {});
         await page.screenshot({
             path: screenshotPath,
             type: 'jpeg',

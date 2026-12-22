@@ -32,7 +32,7 @@ async function processSnapshot(snapshot) {
     // Extract year from date (yyyy-mm-dd format)
     const year = parseInt(date.split('-')[0]);
     // Get page instance (loads page once for both extraction and screenshot)
-    const { page, error: pageError, partial, offline } = await getPage(archiveUrl);
+    const { page, error: pageError, partial, offline } = await getPage(archiveUrl, year);
 
     if (offline) {
         console.log('  Received offline page, moving on');
