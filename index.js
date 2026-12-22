@@ -32,7 +32,20 @@ async function processSnapshot(snapshot) {
     // Extract year from date (yyyy-mm-dd format)
     const year = parseInt(date.split('-')[0]);
     // Get page instance (loads page once for both extraction and screenshot)
-    const { page, error: pageError, partial } = await getPage(archiveUrl);
+    const { page, error: pageError, partial, offline } = await getPage(archiveUrl);
+
+    if (offline) {
+        console.log('  Received offline page, moving on');
+        await page.close();
+        return {
+            [date]: {
+                success: false,
+                timestamp,
+                archiveUrl,
+                reason: 'temporarily_offline',
+            },
+        };
+    }
 
     let extraction;
     let screenshotResult;
@@ -160,14 +173,14 @@ async function main() {
         try {
             const result = await processSnapshot(snapshot);
 
-            // Save result
-            saveResult(result);
             const resultDetails = result[snapshot.date];
 
             if (resultDetails.success) {
+                saveResult(result);
                 successCount++;
                 console.log(`  ✓ Extracted ${resultDetails.links.length} links`);
             } else {
+                saveFailedRun(result);
                 failCount++;
                 console.log(`  ✗ Extraction failed: ${resultDetails.reason}`);
             }

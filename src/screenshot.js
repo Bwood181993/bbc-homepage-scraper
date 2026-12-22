@@ -6,15 +6,6 @@ import puppeteer from 'puppeteer';
 import path from 'path';
 import fs from 'fs';
 import config from '../config.js';
-/**
- * Sleep helper function
- * @param {number} ms
- * @returns {Promise<void>}
- */
-function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 let browser = null;
 
 /**
@@ -73,6 +64,18 @@ export async function navigateWithFallback(page, url) {
     }
 }
 
+async function waitForOfflineNotice(page, timeout) {
+    try {
+        await page.waitForFunction(
+            () => document.body?.innerText.includes('Temporarily Offline'),
+            { timeout, polling: 250 },
+        );
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * Get a page instance for link extraction
  * @param {string} archiveUrl
@@ -87,13 +90,13 @@ export async function getPage(archiveUrl) {
 
         const navResult = await navigateWithFallback(page, archiveUrl);
 
-        // Give the page time to render
-        await sleep(5000);
+        const offline = await waitForOfflineNotice(page, 5000);
 
         return {
             page,
             error: navResult.error,
             partial: navResult.timedOut || navResult.error !== null,
+            offline,
         };
     } catch (error) {
         return { page: null, error: error.message, partial: false };
