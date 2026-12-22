@@ -42,12 +42,23 @@ const yearConfigs = {
         'section.top-stories-container .top-stories__stories a',
     ],
     2015: [
-        'div.promo a.hero_image_link',
+        'div.promo .hero2 a.hero_image_link',
+        'div#dz-gridbbcnow .promo-panel h4 a',
+        'div#dz-gridbbcnow .grid-slot-container:nth-of-type(2) .top-story h4 a',
+        'div#dz-gridbbcnow .grid-slot-container:nth-of-type(2) .top-story + .headline ul li a',
         'div.promo div.container div a',
         'section.uk-hero-promos-container a',
         'section.top-stories-container .top-stories__stories a',
     ],
-    2014: ['div#promo2 dt a', 'div#promo dt a'],
+    2014: [
+        'div#promo2 dl.news dt a',
+        '#news div#news_hero a',
+        '#news #news_hero_mini a',
+        '#news #news_moreTopStories ul li a',
+        'div#dz-gridbbcnow .promo-panel h4 a',
+        'div#dz-gridbbcnow .grid-slot-container:nth-of-type(2) .top-story h4 a',
+        'div#dz-gridbbcnow .grid-slot-container:nth-of-type(2) .top-story + .headline ul li a',
+    ],
     2013: ['div#promo2 dt a', 'div#promo dt a'],
     2012: ['div#promo2 dt a', 'div#promo dt a'],
     2011: [
@@ -80,7 +91,7 @@ const yearConfigs = {
 };
 
 const config = {
-    rateLimitDelay: 1500,  // Wayback Machine recommends ~1-2 seconds between requests
+    rateLimitDelay: 2500,  // Wayback Machine recommends ~1-2 seconds between requests
     enableScreenshots: true,
     randomMode: false, // when disabled will process all dates between start and end
     randomCount: 5,

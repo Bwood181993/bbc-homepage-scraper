@@ -66,9 +66,27 @@ export async function navigateWithFallback(page, url) {
 
 const INTERNATIONAL_HOMEPAGE = /\/web\/\d+[a-z_]*\/https?:\/\/(www\.)?bbc\.com\/?([?#]|$)/;
 
+// BBC geo-lookup script (~2014-2016 pages). The archived copy reports uk:0 (the
+// crawler was outside the UK), which makes the page redirect to bbc.com and stop
+// parsing before <body>. Serve a stub that reports a UK visitor instead.
+const FIG_SCRIPT = /\/frameworks\/fig\/\d+\/fig\.js/;
+const UK_FIG_STUB = `(function(){
+var o={uk:1,ck:0,ad:0,ap:0,tb:0,mb:0,eu:0};
+window.orb=window.orb||{};
+orb.fig=function(k){return arguments.length?o[k]:o};
+window.define&&define('orb/fig',o);
+})();`;
+
 async function blockInternationalRedirect(page) {
     await page.setRequestInterception(true);
     page.on('request', (request) => {
+        if (FIG_SCRIPT.test(request.url())) {
+            request
+                .respond({ status: 200, contentType: 'application/javascript', body: UK_FIG_STUB })
+                .catch(() => {});
+            return;
+        }
+
         const isClientRedirect =
             request.isNavigationRequest() &&
             request.frame() === page.mainFrame() &&
