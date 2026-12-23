@@ -81,6 +81,12 @@ const yearConfigs = {
         '#news #news_moreTopStories ul li a',
     ],
     2010: [
+        'div#promo h3 a',
+        'div#news div#news_hero a.heroLink',
+        'div#promo2 dl.news dt a',
+        '#news div#news_hero a',
+        '#news #news_hero_mini a',
+        '#news #news_moreTopStories ul li a',
         'div#blq-content div#hpFeatureBoxInt h3 a',
         'div#hpColOne div.carousel ol li p a',
         'div#hpColOne ul li p a',
@@ -105,7 +111,7 @@ const yearConfigs = {
 };
 
 const config = {
-    rateLimitDelay: 2500,  // Wayback Machine recommends ~1-2 seconds between requests
+    rateLimitDelay: 1500,  // Wayback Machine recommends ~1-2 seconds between requests
     enableScreenshots: true,
     randomMode: false, // when disabled will process all dates between start and end
     randomCount: 5,
