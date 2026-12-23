@@ -95,6 +95,7 @@ const config = {
     enableScreenshots: true,
     randomMode: false, // when disabled will process all dates between start and end
     randomCount: 5,
+    retryOfflinePages: false, // when enabled, retries a "Temporarily Offline" page once with a hard refresh
     // Output settings
     output: {
         resultsFile: './results.json',
@@ -107,7 +108,7 @@ const config = {
             width: 1920,
             height: 1080,
         },
-        timeout: 90000, // 1.5 minutes for very slow archive pages
+        timeout: 60000, // 1 minute for very slow archive pages
         extractionDelay: 0, // Delay before extracting links (ms)
     },
     // Link extraction settings

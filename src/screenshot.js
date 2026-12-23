@@ -132,9 +132,18 @@ export async function getPage(archiveUrl, year) {
         await page.setViewport(config.puppeteer.viewport);
         await blockInternationalRedirect(page);
 
-        const navResult = await navigateWithFallback(page, archiveUrl);
+        let navResult = await navigateWithFallback(page, archiveUrl);
 
-        const offline = await waitForHeadlinesOrOffline(page, config.yearConfigs[year], 5000);
+        let offline = await waitForHeadlinesOrOffline(page, config.yearConfigs[year], 5000);
+
+        if (offline && config.retryOfflinePages) {
+            console.log('  Received offline page, retrying with a full refresh in 3s...');
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+            // Disable cache so the retry is a hard refresh
+            await page.setCacheEnabled(false);
+            navResult = await navigateWithFallback(page, archiveUrl);
+            offline = await waitForHeadlinesOrOffline(page, config.yearConfigs[year], 5000);
+        }
 
         return {
             page,
